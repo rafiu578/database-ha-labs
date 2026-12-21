@@ -583,8 +583,8 @@ oracle.install.asm.storageOption=ASM
 oracle.install.asm.SYSASMPassword=<ENTER_SECURELY_DO_NOT_COMMIT>
 oracle.install.asm.monitorPassword=<ENTER_SECURELY_DO_NOT_COMMIT>
 oracle.install.asm.diskGroup.name=CRS
-# VERIFY: see "Known gaps". Records say "redundancy 2 (NORMAL)" but list only one CRS disk.
-oracle.install.asm.diskGroup.redundancy=<VERIFY_EXTERNAL_OR_NORMAL>
+# Confirmed 2026-12-21 from the CRS disk's ASM header: EXTERNAL (one disk, no mirroring).
+oracle.install.asm.diskGroup.redundancy=EXTERNAL
 oracle.install.asm.diskGroup.AUSize=4
 oracle.install.asm.diskGroup.disks=/dev/disk/by-id/ata-VBOX_HARDDISK_VBa352a8fb-2000ab31-part1
 oracle.install.asm.diskGroup.diskDiscoveryString=/dev/disk/by-id/ata-VBOX_HARDDISK_VBa352a8fb-2000ab31-part1
@@ -931,7 +931,7 @@ An earlier attempt (2026-12-09) rolled back while copying the Grid home to node 
 | **Unpatched 19.3 base release** | Grid RU 19.15 and Database RU 19.15 were **not** applied (they need a paid Oracle support contract). Every bug and security fix released after 19.3 is missing. |
 | **`datapatch` not run** | No SQL-level patch content in the dictionary. Consistent with an unpatched install. |
 | **Not certified / not supported** | Installed on Oracle Linux 8.10 with `CV_ASSUME_DISTID=OL7` and ignored prerequisite checks. Oracle Support would not accept this configuration. **Learning only.** |
-| **No storage redundancy** | `DATA` and `FRA` use `EXTERNAL` redundancy on VirtualBox disk files. Losing a file loses data. |
+| **No storage redundancy** | `CRS`, `DATA` and `FRA` all use `EXTERNAL` redundancy, one VirtualBox disk file each. Losing a file loses its data. Losing the `CRS` file loses the only voting file and OCR, and the cluster stops. |
 | **DNS on a cluster node** | If node 1 is down, name resolution (including SCAN) is affected. |
 | **Security relaxed** | SELinux permissive, `firewalld` off. |
 | **Undersized** | 6 GB RAM / 2 vCPU per node, below Oracle's reference sizing; performance is not representative. |
@@ -945,7 +945,7 @@ An earlier attempt (2026-12-09) rolled back while copying the Grid home to node 
 These facts were **not** preserved in the lab records. Check them on your own system:
 
 - [ ] Exact Grid `gridSetup.sh` command line and the full original response file (only its path and key values were recorded).
-- [ ] **CRS disk-group redundancy.** Records say "OCR/voting redundancy 2 (NORMAL)", but only one 5 GB CRS disk is listed, and NORMAL redundancy normally needs three disks. Check with `crsctl query css votedisk` and `asmcmd lsdg`.
+- [x] **CRS disk-group redundancy: resolved.** Older notes said "OCR/voting redundancy 2 (NORMAL)". On 2026-12-21 the ASM disk headers were read directly from the powered-off shared disk files: `CRS`, `DATA` and `FRA` are all **EXTERNAL**, one `MEMBER` disk each, compatibility 19.0. So there is a single voting file. On a running cluster you can confirm with `crsctl query css votedisk` and `asmcmd lsdg`.
 - [ ] How the ASM partition ownership was made persistent (the udev rule in [9.7](#97-give-the-asm-partitions-to-gridasmadmin) is a template).
 - [ ] The DNS software and zone files used on node 1 (the BIND config in [Section 6](#6-network-plan) is a template).
 - [ ] GIDs of `asmdba`, `asmoper` and `asmadmin`.
