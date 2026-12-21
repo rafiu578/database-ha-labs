@@ -1,0 +1,36 @@
+# Vendor media and packages: never commit
+*.iso
+*.zip
+*.rpm
+*.tar.gz
+*.vdi
+*.vmdk
+*.vbox
+*.vbox-prev
+
+# Vagrant runtime state (contains private SSH keys)
+.vagrant/
+
+# Secrets
+*.rsp
+!*.rsp.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.mylogin.cnf
+*.env
+*password*
+*secret*
+
+# Database dumps and backups
+*.dump
+*.dmp
+*.sql.gz
+*.bak
+backups/
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+*.swp
